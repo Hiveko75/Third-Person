@@ -58,3 +58,4 @@ jobs:
         with:
           name: third-person-26.3-fabric
           path: versions/26.3-fabric/build/libs/*.jar
+          retention-days: 14
