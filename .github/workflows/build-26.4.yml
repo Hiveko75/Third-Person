@@ -40,7 +40,7 @@ jobs:
       - name: Install Perspective API (26.4 Fabric) into Maven Local
         working-directory: .perspective-api
         run: |
-          perl -0pi -e 's/^[ \t]*mc\(".*\n//mg; s/^([ \t]*)vcsVersion/$1mc("26.4", "fabric")\n\n$1vcsVersion/m' settings.gradle.kts
+          perl -0pi -e 's/^[ \t]*mc\(".*\n//mg; s/^([ \t]*)vcsVersion/$1mc("26.3", "fabric")\n$1mc("26.4", "fabric")\n\n$1vcsVersion/m' settings.gradle.kts
           chmod +x ./gradlew
           ./gradlew :26.4-fabric:publishToMavenLocal --stacktrace
 
