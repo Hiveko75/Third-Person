@@ -72,16 +72,29 @@ public final class MinecraftItemPredicateIntegration {
 
   private static CompiledPredicates compile(
       ClientPacketListener connection, ItemPatternSet resources, AimingSettings settings) {
-    ItemPredicateArgument parser =
+    /*? if >=26.4 {*/
+    /*// 26.4: one shared argument; the registries come from the parse context (the client's suggestions provider)
+    var parseContext = connection.getSuggestionsProvider();
+    PatternParser parser = reader -> ItemPredicateArgument.INSTANCE.parse(reader, parseContext);
+    *//*?} else {*/
+    ItemPredicateArgument argument =
         ItemPredicateArgument.itemPredicate(
             CommandBuildContext.simple(connection.registryAccess(), connection.enabledFeatures()));
+    PatternParser parser = argument::parse;
+    /*?}*/
     return new CompiledPredicates(
         compilePatterns(parser, resources.holdToAim(), settings.holdToAimItemPatterns()),
         compilePatterns(parser, resources.useToAim(), settings.useToAimItemPatterns()));
   }
 
+  /** Parses one item predicate (the game's parser differs between versions). */
+  @FunctionalInterface
+  private interface PatternParser {
+    Predicate<ItemStack> parse(StringReader reader) throws CommandSyntaxException;
+  }
+
   private static List<Predicate<ItemStack>> compilePatterns(
-      ItemPredicateArgument parser, List<String> resourcePatterns, List<String> configPatterns) {
+      PatternParser parser, List<String> resourcePatterns, List<String> configPatterns) {
     var uniquePatterns = new LinkedHashSet<String>();
     uniquePatterns.addAll(resourcePatterns);
     uniquePatterns.addAll(configPatterns);

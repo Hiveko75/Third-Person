@@ -165,7 +165,7 @@ if (isForge || (isNeoforge && stonecutter.current.parsed < "1.21")) {
 dependencies {
     // Perspective API (required)
     if (stonecutter.current.parsed >= "26.3") {
-        // Not on Modrinth yet: use the locally built 26.3 backport published to Maven Local.
+        // Not on Modrinth yet: use the locally built backport (26.3, 26.4) published to Maven Local.
         modstitchModImplementation("io.github.leawind.perspectiveapi:perspective_api:$perspectiveApiVersion+${loader}-$mcVersion")
     } else {
         modstitchModImplementation("maven.modrinth:LIqveQm1:$perspectiveApiVersion+${loader}-$mcVersion")
