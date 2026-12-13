@@ -8,9 +8,14 @@ name: Build 26.4 (Fabric)
 # Started by hand only (Actions -> Run workflow): no builds on push or pull requests.
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Release tag for the 26.4 jar (empty = build only); notes from .github/release-notes-26.4.md'
+        required: false
+        default: ''
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
   attestations: write
 
@@ -66,3 +71,13 @@ jobs:
         uses: actions/attest@v4
         with:
           subject-path: 'versions/26.4-fabric/build/libs/*.jar'
+
+      - name: Release
+        if: ${{ inputs.release != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo "release $TAG exists"; exit 1; fi
+          jar=$(ls versions/26.4-fabric/build/libs/*.jar | grep -v -- '-sources.jar$')
+          gh release create "$TAG" $jar --target "$GITHUB_SHA" --title "Leawind's Third Person 3.0.3-beta for Minecraft 26.4 (unofficial build)" --notes-file .github/release-notes-26.4.md
